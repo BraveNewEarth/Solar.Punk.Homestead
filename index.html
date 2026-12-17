@@ -5,20 +5,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Bruce Weaver’s proposed intergenerational homestead. Explore FIREFLY, visit a private earthen home and trace the exchanges that could support daily life.">
 <title>SOLAR PUNK HOMESTEAD REAL*LIFE</title>
-<link rel="stylesheet" href="assets/style.css">
-<script defer src="assets/explorer.js"></script>
+<style id="lightStyles">
+/* This small first paint works before the full stylesheet, images or scripts arrive. */
+#firstLight{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;gap:16px;color:#133f36;background:#f8f7f1;font:600 15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#firstLight[hidden]{display:none}
+#firstLight button{border:none;border-radius:7px;background:#f4c366;color:#133f36;padding:10px 18px;cursor:pointer;font:inherit}
+.flyingMark{display:block;overflow:visible;filter:drop-shadow(0 5px 9px #173c301d)}
+@media(prefers-reduced-motion:no-preference){
+ .beatingWings{transform-origin:0 0;animation:wingBeat .36s ease-in-out infinite alternate}
+ .beaconGlow{transform-origin:0 11.5px;animation:lanternPulse 1.5s ease-in-out infinite}
+ #firstLight .flyingMark{animation:hoverFlight 2.2s ease-in-out infinite}
+}
+@keyframes wingBeat{to{transform:scale(.76,1.08)}}
+@keyframes lanternPulse{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.55;transform:scale(1.32)}}
+@keyframes hoverFlight{50%{transform:translateY(-5px)}}
+</style>
+<link rel="preload" as="style" href="assets/style.css?v=14">
+<link rel="preload" as="image" href="assets/vision/conceptGarden-small.webp" media="(max-width: 700px)">
+<link rel="preload" as="image" href="assets/vision/conceptGarden.webp" media="(min-width: 701px)">
+<link rel="preload" as="script" href="assets/explorer.js?v=14">
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="beaconRing">
+      <circle r="27" fill="#fff6d6" stroke="#66452c" stroke-width="2"/>
+      <circle r="24.5" fill="#133f36" stroke="#eab452" stroke-width="1.5"/>
+    </g>
+    <g id="beaconWings">
+      <path d="M-4-5C-26-23-26-1-17 1Q-11 2-4-2M4-5C26-23 26-1 17 1Q11 2 4-2" fill="#fff5cd"/>
+      <path d="M-5 0Q-22 3-16 11Q-10 16-5 3M5 0Q22 3 16 11Q10 16 5 3" fill="#9bddca"/>
+    </g>
+    <g id="beaconBody">
+      <path d="M-1-10Q-3-16-9-18M1-10Q3-16 9-18" fill="none" stroke="#ffe3a2" stroke-width="2.1" stroke-linecap="round"/>
+      <circle cy="-9.5" r="3.7" fill="#fff3c1"/>
+      <path d="M-4.5 3Q-6-4 0-4Q6-4 4.5 3Z" fill="#f5a047"/>
+      <circle cy="12" r="10" fill="#ffcb33" opacity=".19"/>
+      <path d="M-5.5 5H5.5Q8 15 0 20Q-8 15-5.5 5Z" fill="#ffdb45" stroke="#ffb72d" stroke-width="1.3"/>
+      <ellipse cy="11" rx="3.5" ry="4.6" fill="#fff9b2"/>
+    </g>
+  </defs>
+</svg>
+<div id="firstLight" role="status" aria-live="polite">
+  <svg class="flyingMark" viewBox="-29 -29 58 58" width="82" height="82" aria-hidden="true">
+    <use href="#beaconRing"/>
+    <use class="beatingWings" href="#beaconWings"/>
+    <use href="#beaconBody"/>
+    <circle class="beaconGlow" cy="11.5" r="9" fill="#ffe164" opacity=".23"/>
+  </svg>
+  <span>Opening the homestead…</span>
+  <button hidden type="button" onclick="location.reload()">Try again</button>
+</div>
+<noscript><style>#firstLight{display:none}</style>Enable JavaScript for the interactive Explorer.</noscript>
+<script>
+// Keep recovery available even if the main script never arrives.
+function offerReload(message){
+  const cover=document.getElementById('firstLight');
+  if(cover.hidden)return;
+  if(message)cover.querySelector('span').textContent=message;
+  cover.querySelector('button').hidden=false;
+}
+setTimeout(offerReload,12000);
+</script>
+<link rel="stylesheet" href="assets/style.css?v=14">
+<script defer src="assets/explorer.js?v=14" onerror="offerReload('The Explorer couldn’t load.')"></script>
 <a class="skip" href="#main">Skip to the studio</a>
-<header id="mast"><button class="brand" data-route="vision" aria-label="Solar Punk Homestead Real Life, home"><svg viewBox="0 0 82 74" width="64" height="60" aria-hidden="true" fill="none" stroke-linejoin="round">
+<header id="mast"><button class="brand" data-route="vision" aria-label="Solar Punk Homestead Real Life, home"><svg class="brandHouse" viewBox="0 0 82 74" width="64" height="60" aria-hidden="true" fill="none" stroke-linejoin="round">
 <path d="M4 39 12 29 29 22H53L70 29 78 39 62 45H20Z" fill="#1b483a" stroke="#12392d" stroke-width="2"/>
 <path d="M27 24V15L41 10 55 15V24L49 27H33Z" fill="#ffda86" stroke="#163e30" stroke-width="3"/>
 <path d="M25 15 33 10 41 8 49 10 57 15 49 18H33Z" fill="#163e30"/>
 <path d="M33 17V26M49 17V26M26 24 6 39M56 24 76 39M33 27 21 44M49 27 61 44" stroke="#fff8dc" stroke-width="2.5"/>
 <path d="M11 42V57L23 64H59L71 57V42M23 44V63M59 44V63" stroke="#163e30" stroke-width="4"/>
-<path d="M41 65C41 56 34 60 30 50 38 49 40 54 41 56 42 49 47 46 54 47 53 55 50 57 43 58V65Z" fill="#467243"/>
-</svg><span>SOLAR PUNK HOMESTEAD<b>REAL<span>*</span>LIFE</b></span></button>
-<nav aria-label="Studio views"><button data-route="vision">Vision</button><button data-route="homestead">FIREFLY</button><button data-route="lodges">Lodges</button><button data-route="systems">Living systems</button><button data-route="gallery">Gallery</button><button data-route="next">Next Steps</button></nav><a href="https://animated-entremet-c51841.netlify.app/" class="kids" title="Online game · Opens in a new tab. Return to this tab for REAL*LIFE." target="_blank" rel="noopener noreferrer" aria-label="For kids · Play the game online, opens in a new tab"><span>FOR KIDS</span> <strong>Play the game</strong> <small>online</small> <b aria-hidden="true">↗</b></a></header>
+</svg><span class="brandWords">
+  <span class="brandName">SOLAR PUNK HOMESTEAD</span>
+  <b class="brandLine"><span>REAL</span><svg class="brandFirefly" viewBox="-29 -29 58 58" width="29" height="29" aria-hidden="true"><use href="#beaconRing"/><use href="#beaconWings"/><use href="#beaconBody"/></svg><span>LIFE</span></b>
+</span></button>
+<nav aria-label="Studio views"><button data-route="vision">Vision</button><button data-route="homestead">FIREFLY</button><button data-route="lodges">Lodges</button><button data-route="systems">Living systems</button><button data-route="gallery">Gallery</button><button data-route="next">Next Steps</button></nav><a href="https://animated-entremet-c51841.netlify.app/" class="kids" title="Opens in a new tab" target="_blank" rel="noopener noreferrer" aria-label="For kids · Play the game, opens in a new tab"><span>For kids</span> <strong>Play the game</strong></a></header>
 <aside id="tour" hidden aria-label="Guided visit"><div aria-live="polite"><b id="count"></b><span id="visitName"></span></div><div class="steps" id="dots"></div><div class="line"><button id="back">← Back</button><button id="next">Next →</button><button id="exit">Exit</button></div></aside>
 <main id="main" tabindex="-1">
 <section data-page="vision">
@@ -72,7 +134,7 @@
 <div id="choices" class="line"></div><p class="fine">Choose a number to explore the site. In the 3D tour, drag to turn the view or select Fish and algae or Living Water Filter to lift the roof. Choose the time for solar settings. Still views keep the roof and light fixed. Proposed layout only. Paths, grades, staffing and service access need testing on a real site.</p>
 <div class="intro"><h2>The whole homestead</h2><div><p>FIREFLY is the shared building. Your private home is the smaller earthen lodge to the east. A path links their south doors. The gardens, outdoor work areas, homes and people together make a Solar Punk Homestead.</p><p>The octagon grew from 9.75 to 12.8 metres across the flats. That adds about 57 m² under one roof for fish and algae tanks, planting beds, the enclosed Living Water Filter and dry equipment. The rear biochar court remains outdoors.</p><button class="text" data-lab="plan">See the floor plan →</button> <button class="text" data-open="home">Open the home →</button></div></div>
 <h2>Everyone has a place.</h2><p>People can join in, rest, change their minds or receive care. The community should remain theirs as abilities change.</p>
-<div class="cols"><article><div class="eyebrow">Rootkeepers</div><h3>Make this place home.</h3><p>Residents bring their lives, preferences, stories and relationships. They may share a skill or simply enjoy the company. Their place in the community does not depend on teaching or physical work.</p></article><article><div class="eyebrow">Wayfarers</div><h3>Bring connection across generations.</h3><p>Younger neighbors, family, students and visitors can share time and learn alongside residents. Their presence supports the elder home and the relationships around it.</p><a href="https://animated-entremet-c51841.netlify.app/" class="kids" title="Online game · Opens in a new tab. Return to this tab for REAL*LIFE." target="_blank" rel="noopener noreferrer" aria-label="For kids · Play the game online, opens in a new tab"><span>FOR KIDS</span> · Play the game <small>online</small> <b aria-hidden="true">↗</b></a></article><article><div class="eyebrow">Stewards</div><h3>Make daily care dependable.</h3><p>The people responsible for care, household life, land and building upkeep. Essential work needs dependable staffing and resources; residents choose whether to take part.</p></article></div>
+<div class="cols"><article><div class="eyebrow">Rootkeepers</div><h3>Make this place home.</h3><p>Residents bring their lives, preferences, stories and relationships. They may share a skill or simply enjoy the company. Their place in the community does not depend on teaching or physical work.</p></article><article><div class="eyebrow">Wayfarers</div><h3>Bring connection across generations.</h3><p>Younger neighbors, family, students and visitors can share time and learn alongside residents. Their presence supports the elder home and the relationships around it.</p><a href="https://animated-entremet-c51841.netlify.app/" class="kids" title="Opens in a new tab" target="_blank" rel="noopener noreferrer" aria-label="For kids · Play the game, opens in a new tab"><span>For kids</span> <strong>Play the game</strong></a></article><article><div class="eyebrow">Stewards</div><h3>Make daily care dependable.</h3><p>The people responsible for care, household life, land and building upkeep. Essential work needs dependable staffing and resources; residents choose whether to take part.</p></article></div>
 <details><summary>Retire into something growing.</summary><p>Some days that may mean tending a plant, making something or helping a younger person begin. Other days it may mean watching the seasons, sharing a meal or resting in good company. There is a place for all of those days.</p></details></section>
 <section data-page="lodges" hidden class="wrap">
 <div class="bar"><h1>Lodges</h1><div id="models" class="seg"><button data-model="firefly">FIREFLY</button><button data-model="home">Earthen home</button><button data-model="hearth">Solar Longhouse</button><button data-model="courtyard">Courtyard Commons</button><button data-model="water">Water House</button></div></div>

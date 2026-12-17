@@ -9,6 +9,16 @@ const {DATA,DESIGN,PHASES,IMAGES,MODEL_FILES}=JSON.parse($('project').textConten
 const thumbURL=key=>'assets/thumbs/'+key+'.webp';
 const visionURL=key=>'assets/vision/'+key+'.webp';
 
+// A missing responsive source can still use the full illustration or its thumbnail.
+function recoverVision(){
+  const art=$('visionArt'),small=$('smallVisionArt');
+  if(!art.complete||art.naturalWidth)return;
+  if(art.currentSrc.endsWith('-small.webp'))small.removeAttribute('srcset');
+  else if(!art.src.includes('/thumbs/'))art.src=thumbURL(art.dataset.asset);
+  else{art.style.visibility='hidden';return}
+  pictureWait(art,art.closest('.hero'));
+}
+
 // Wait for the actual section, even on browsers that load lazy images far below the fold.
 const nearView='IntersectionObserver' in window ? new IntersectionObserver(entries=>{
   for(const entry of entries){
@@ -18,6 +28,72 @@ const nearView='IntersectionObserver' in window ? new IntersectionObserver(entri
     image.src=visionURL(image.dataset.asset);
   }
 },{rootMargin:'120px 0px'}) : null;
+// A new request owns only its own view. Finishing an older request cannot
+// remove a newer indicator. Cached media never needs to show the mark.
+const pendingViews=new WeakMap();
+function loadingMark(host,label,delay=140){
+  pendingViews.get(host)?.();
+  const badge=document.createElement('div');
+  badge.className='fireflyWait';
+  badge.setAttribute('role','status');
+  badge.append($('firstLight').querySelector('svg').cloneNode(true),document.createTextNode(label));
+  const show=()=>{
+    host.setAttribute('aria-busy','true');
+    host.append(badge);
+  };
+  const startTimer=delay?setTimeout(show,delay):null;
+  if(!delay)show();
+  const expiry=setTimeout(finish,20000);
+  function finish(){
+    if(pendingViews.get(host)!==finish)return;
+    clearTimeout(startTimer);clearTimeout(expiry);
+    host.removeAttribute('aria-busy');
+    badge.remove();
+    pendingViews.delete(host);
+  }
+  pendingViews.set(host,finish);
+  return finish;
+}
+function imageReady(image){
+  if(image.decode)return image.decode().catch(()=>{});
+  if(image.complete)return Promise.resolve();
+  return new Promise(resolve=>{
+    function done(){
+      image.removeEventListener('load',done);
+      image.removeEventListener('error',done);
+      resolve();
+    }
+    image.addEventListener('load',done);
+    image.addEventListener('error',done);
+  });
+}
+function pictureWait(image,host){
+  const done=loadingMark(host,'Loading image…');
+  imageReady(image).then(done);
+}
+function galleryWait(){
+  const grid=$('gallery');
+  if(!grid.clientWidth)return;
+  const row=Array.from(grid.querySelectorAll('button:not([hidden]) img')).slice(0,2);
+  const done=loadingMark(grid,'Opening the gallery…');
+  // Let the browser schedule the visible lazy thumbnails before checking them.
+  requestAnimationFrame(()=>Promise.all(row.map(imageReady)).then(done));
+}
+function openingReady(){
+  const first=$('firstLight'),image=$('visionArt'),hero=image.closest('.hero');
+  image.addEventListener('error',recoverVision);
+  image.addEventListener('load',()=>image.style.visibility='');
+  recoverVision();
+  function reveal(){first.hidden=true}
+  if(hero.closest('[data-page]').hidden){reveal();return}
+  // Slow connections can still use the menu and text while the orchard loads.
+  const fallback=setTimeout(()=>{
+    reveal();
+    if(!image.complete)pictureWait(image,hero);
+  },1800);
+  imageReady(image).then(()=>{clearTimeout(fallback);reveal()});
+}
+
 function pressed(q,k,value){all(q).forEach(el=>el.setAttribute('aria-pressed',String(el.dataset[k]===value)))}
 function modal(title,html,photo=false){
   const d=$('dialog');d.classList.toggle('photo',photo);put('modalTitle',title);$('modalBody').innerHTML=html;
@@ -472,6 +548,7 @@ function homesteadView(host){
   async function loadScene(){
     if(busy||mesh||flat)return;
     busy=true;
+    loadingMark(host,'Opening FIREFLY…',0);
     try{
       const model=await engine.readModel('homestead');
       draw=engine.gpu(canvas);
@@ -510,6 +587,7 @@ function homesteadView(host){
     c.x=W*.5-dot(c.r,focus)*c.k;c.y=H*.48+dot(c.u,focus)*c.k;
     c.hour=light.hour;compass($('siteNeedle'),c);
     c.homeX=15;draw(mesh,c,false,skyAt(c.hour).night);
+    pendingViews.get(host)?.();
     const taken=[];
     const active=markers.find(m=>m.getAttribute('aria-pressed')==='true');
     for(const el of [active,...markers.filter(m=>m!==active)].filter(Boolean)){
@@ -557,6 +635,8 @@ function homesteadView(host){
   }
   function setFlat(value){
     flat=value;light.stop();
+    if(flat)pictureWait($('site'),host);
+    else if(busy&&!mesh)loadingMark(host,'Opening FIREFLY…');
     host.classList.toggle('flat',flat);
     put('siteMode',flat?'3D tour':'Still views');
     $('siteMode').setAttribute('aria-pressed',flat);
@@ -601,9 +681,11 @@ function start(){
     if($('filmDialog').open)$('filmDialog').close();
     if(key==='firefly')key='homestead';if(key==='pilot')key='next';
     if(!pages.some(s=>s.dataset.page===key))key='vision';
+    if(key!=='vision')$('firstLight').hidden=true;
     state.route=key;
     pages.forEach(s=>s.hidden=s.dataset.page!==key);
     nav.forEach(b=>{if(b.dataset.route===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    if(key==='gallery')galleryWait();
     if(key==='homestead')roam.show();else roam.stop();
     if(key!=='systems')systems.pause();else if(auto)systems.resume();
     if(key!=='lodges')lodges.stop();else if(auto)lodges.open(lodges.state.id,lodges.state.stop);
@@ -675,6 +757,7 @@ function start(){
       btn.querySelector('.meta').textContent=String(pair?1+Math.floor(n/2):list.indexOf(i)+1).padStart(2,'0')+' / '+collection[i].label;
       return btn;
     }));
+    galleryWait();
   }
   function openImage(i,source=state.gallery){
     state.source=source;
@@ -690,6 +773,7 @@ function start(){
     pictureVisit.attach(shot);
     const picture=$('full'),frame=$('artFrame'),zoom=$('zoomArt');
     picture.src=IMAGES[shot.asset];picture.alt=shot.alt;put('alt',shot.body);
+    pictureWait(picture,frame);
     picture.onerror=()=>{picture.alt='Could not load this image. Close it and try again.'};
     zoom.onclick=picture.onclick=e=>{
       const rect=picture.getBoundingClientRect(),at=e.target===picture;
@@ -712,6 +796,7 @@ function start(){
     plate=(plate+delta+vision.length)%vision.length;
     const [key,caption]=vision[plate];
     setArt($('visionArt'),key);
+    if(delta)pictureWait($('visionArt'),$('visionArt').closest('.hero'));
     const count=n=>String(n).padStart(2,'0');
     put('artTitle',count(plate+1)+' / '+count(vision.length)+' · '+caption+' ↗');
   }
@@ -4138,6 +4223,7 @@ function interiorControls(id) {
       const shot=interiors[walk];
       const image=$('walkImage');
       image.src=IMAGES[shot.asset];image.alt=shot.alt;
+      pictureWait(image,$('renderSheet'));
       put('walkCaption',shot.body);
       put('dimensions','FIREFLY · Interior concept');
       put('viewDesc',shot.body);
@@ -4254,11 +4340,11 @@ function interiorControls(id) {
         camera.swim=swimTime;
       }
       if(state.id==='firefly'&&!artMode&&(mesh.locals||soft))board.frame(camera,now,walk,magnification,!!approach,soft);
-      draw(mesh,camera,state.ink,state.dusk);
+      draw(mesh,camera,state.ink,state.dusk);modelPainted();
       $('needle').setAttribute('transform','rotate('+(look-90)+' 20 20)');
       return;
     }
-    draw(mesh,camera,state.ink,state.dusk);
+    draw(mesh,camera,state.ink,state.dusk);modelPainted();
     compass($('needle'),camera);
     put('fit',Math.round(state.zoom*100)+'%');$('fit').setAttribute('aria-label','Reset fit, currently '+Math.round(state.zoom*100)+' percent');
   }
@@ -4304,10 +4390,20 @@ function interiorControls(id) {
     if(LAB.cameras[state.id])Object.assign(state.layers,{shell:true,north:true});
     $('camera').value='';info();rebuild();
   }
+  // Retire the indicator only after a frame of the requested model is drawn.
+  let awaitingDraw=false;
+  function modelPainted(){
+    if(!awaitingDraw)return;
+    awaitingDraw=false;
+    pendingViews.get(viewport)?.();
+  }
   async function open(id='firefly',view=0){
     const token=++request;stop();
     if(!Object.hasOwn(DESIGNS,id))id='firefly';
+    awaitingDraw=false;
+    pendingViews.get(viewport)?.();
     if(!model||id!==state.id){
+      const done=loadingMark(viewport,'Opening the model…',0);
       put('modelTitle','Opening model…');
       try{
         if(!draw){
@@ -4330,7 +4426,10 @@ function interiorControls(id) {
         }
         const ready=await engine.readModel(id);if(token!==request)return;
         model=ready;state.id=id;interiorControls(id);
+        awaitingDraw=true;
       }catch(error){
+        if(token!==request)return;
+        done();
         put('modelTitle','3D is unavailable in this browser');put('dimensions','Use Gallery for the model views.');console.error(error);return;
       }
     }
@@ -5091,10 +5190,12 @@ function compareBuildings(){
   }
   async function refresh(){
     const myTurn=++ticket;
+    const pair=$('firstView').closest('.compare');
+    const done=loadingMark(pair,'Comparing models…');
     try{
       const keys=sides.map(id=>$(id).value);
       const modelsHere=await Promise.all(keys.map(key=>models[key]??=engine.readModel(key)));
-      if(myTurn!==ticket||!$('firstView'))return;
+      if(myTurn!==ticket||!pair.isConnected)return;
       meshes=modelsHere.map(m=>engine.surfaces(m,{roof:!cut,walls:true,growing:true,equipment:true,shell:true,north:true,ground:false}));
       sides.forEach((id,i)=>{
         const c=DATA.concepts[keys[i]];put(id+'Size',c.footprint);put(id+'Note',DESIGN.DESIGNS[keys[i]].fact);cache[id].c.setAttribute('aria-label',c.name+' model');
@@ -5103,7 +5204,9 @@ function compareBuildings(){
       const size={home:LAB.area.home,firefly:LAB.area.firefly,hearth:840,courtyard:1000,water:1140};
       const delta=Math.abs(size[keys[0]]-size[keys[1]]);
       put('compareNote',keys[0]===keys[1]?'Choose a different second lodge to compare.':`About ${Math.round(delta).toLocaleString()} ft² difference in enclosed gross floor area. Compare the usable space and service access as the roofs open.`);
-    }catch{if($('compareNote'))put('compareNote','Comparison rendering is unavailable. The Gallery contains matching cutaway views.')}
+    }catch{
+      if(myTurn===ticket&&pair.isConnected)put('compareNote','Comparison rendering is unavailable. The Gallery contains matching cutaway views.');
+    }finally{done()}
   }
   $('first').onchange=$('second').onchange=refresh;
   $('pairCut').onclick=()=>{cut=!cut;$('pairCut').setAttribute('aria-pressed',cut);put('pairCut',cut?'Close both roofs':'Open both roofs');refresh()};
@@ -5116,6 +5219,7 @@ function heatBalance(out,p,c,h){
   return {demand,matched,possible,need:demand*h,excess:possible-matched};
 }
 const RealLifePresentation = start();
+openingReady();
 
 // The room is a design impression. The roof-open illustration follows the current plan.
 // Image-relative positions keep the callouts, aeration and pipe highlights on their vessels.
@@ -5378,6 +5482,7 @@ function createVisit(app){
     current=stops.get(key);
     const s=current;
     pic.src=IMAGES[key];pic.alt=s.alt;
+    pictureWait(pic,pan);
     put('visitNameArt',s.name);
     put('visitCounter','Concept view  ·  '+String(s.index+1).padStart(2,'0')+' / '+stops.size);
     put('visitStory',s.body);

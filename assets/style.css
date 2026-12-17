@@ -166,7 +166,6 @@
 }
 
 /* Two scales of home */
-.kids small {font-size:.78em;font-weight:500}
 #mast nav{min-width:0}
 #mast nav button{white-space:nowrap}
 .hero>div>p {max-width:490px}
@@ -200,7 +199,6 @@ svg.draft{width:100%;height:auto;display:block}
  #mast{grid-template-rows:52px 44px}
  #mast nav{width:100%;max-width:100%;display:grid;grid-template-columns:repeat(6,1fr);align-items:stretch;gap:0}
  #mast nav button{padding:1px 0;font-size:clamp(10px,2.8vw,13px);line-height:1.07;white-space:normal;min-width:0}
- #mast .kids small{display:inline}
  .feature.reverse .visionPicture{order:0}
  .paired{grid-template-columns:1fr}
  #models.seg{display:flex;flex-wrap:wrap;gap:4px;width:100%;justify-content:flex-start}
@@ -214,15 +212,41 @@ svg.draft{width:100%;height:auto;display:block}
  #studio .studioActions button{font-size:11px}
  #pilot .trials button{flex:1 0 45%}
 }
-#mast .kids strong{font-weight:inherit}
-#mast .kids span::after{content:" ·"}
-@media(max-width:370px),(min-width:981px) and (max-width:1110px){
- #mast a.kids{display:grid;grid-template-columns:auto auto auto;gap:0 4px;padding:4px 12px;line-height:1.06;min-height:40px}
- #mast .kids span,#mast .kids small{grid-row:1;font-size:9px}
- #mast .kids span::after{content:""}
- #mast .kids strong{grid-area:2/1/3/3;text-align:center;font-size:12px}
- #mast .kids b{grid-area:1/3/3/4;font-size:14px}
+/* The word spacing follows the name's natural width at every header size. */
+.brandWords{display:grid;grid-template-columns:max-content}
+#mast .brandName{letter-spacing:.055em}
+#mast .brandLine{display:flex;align-items:center;justify-content:space-between;contain:inline-size;font-size:2.1em;letter-spacing:.045em;line-height:1;margin-top:2px}
+#mast .brandLine span{color:var(--green)}
+#mast .brandLine span:last-child{margin-right:-.045em}
+#mast .brandFirefly{width:1.17em;height:1.17em}
+a.kids{padding:7px 13px;min-height:34px;gap:5px;font-size:13px}
+a.kids strong{font-weight:inherit}
+a.kids span:after{content:" ·"}
+@media(max-width:1110px){
+ #mast a.kids{padding:6px 10px;font-size:12px}
+ #mast .kids span{font-size:9px}
 }
+@media(max-width:430px),(min-width:981px) and (max-width:1050px){
+ #mast a.kids{display:grid;justify-items:center;line-height:1.05;gap:1px;padding:5px 13px}
+ #mast .kids span:after{content:none}
+}
+@media(max-width:680px){
+ #mast .brandName{letter-spacing:.02em}
+ #mast .brandLine{font-size:2em}
+}
+@media(max-width:350px){#mast a.kids{font-size:11px;padding-inline:10px}}
+
+/* Only the view waiting for media gets a loading mark. */
+.fireflyWait{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;color:var(--green);font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--paper)}
+.fireflyWait .flyingMark{width:60px;height:60px}
+.hero>.fireflyWait{left:55%;right:3%;background:none;color:#fffdf1;text-shadow:0 1px 6px #000}
+#artFrame,.labGrid.compare{position:relative}
+#artFrame[aria-busy=true]{min-height:min(42dvh,380px)}
+#visitPan>.fireflyWait,#renderSheet>.fireflyWait{background:#102f28f0;color:#fffdf1}
+#gallery[aria-busy=true]{position:relative}
+#gallery>.fireflyWait{bottom:auto;height:min(38vh,340px);background:var(--paper)}
+@media(max-width:930px){.hero>.fireflyWait{inset:0 0 auto;height:56.25vw}}
+
 #hud select#camera{flex:2.5 1 auto;min-width:83px}
 #hud #tools .line:has(#camera)>button{flex:1 0 37px}
 #hud #tools .line #fit{flex:1 0 48px}
@@ -233,7 +257,6 @@ svg.draft{width:100%;height:auto;display:block}
 @media(max-width:365px){
  #hud #tools .line:has(#camera)>button{flex-basis:28px}
  #hud #tools .line #fit{flex-basis:37px}
- #mast .kids{font-size:10.4px;padding-inline:5px}
 }
 #pair,[data-page=lodges]{scroll-margin-top:calc(var(--head) + var(--tour) + 10px)}
 #imageMatch{--divide:50%;width:min(100%,clamp(520px,calc((100dvh - 385px) * 1.6),980px));margin:14px auto 35px}
@@ -253,12 +276,8 @@ svg.draft{width:100%;height:auto;display:block}
 }
 @media(max-width:350px){
  #mast .brand{font-size:7.5px}
- #mast .brand b{font-size:16px}
- #mast .brand svg{width:30px}
+ #mast .brandHouse{width:30px}
  #mast nav button{font-size:9.6px}
- #mast .kids b{font-size:11px}
- #mast .kids{font-size:10px}
- #mast .kids span{font-size:8px}
  #systems .bar h1{font-size:18px}
 }
 

@@ -3,10 +3,14 @@ Bruce Weaver
 
 Explore the FIREFLY greenhouse, an earthen home and their shared garden in an interactive 3D tour.
 
-## Open the Explorer
+## [Open the web edition](https://bravenewearth.github.io/Solar.Punk.Homestead/)
+
+Vision loads the opening illustration and controls first. The Gallery uses thumbnails until you open a picture. The 3D views share a model file that loads on the first visit to a model. The film and model downloads start when selected.
+
+For a local copy, keep the folders together so the Explorer can find its artwork, 3D models and film.
 
 1. On GitHub, choose **Code → Download ZIP** and extract the entire folder.
-2. Open **index.html** in a current browser. Keep the **Extras** folder beside it so the film plays.
+2. Open **index.html** in a current browser. Leave **assets** and **Extras** beside it.
 
 The Explorer and film work offline. Only the children’s game and outside references need internet access.
 
@@ -14,7 +18,7 @@ The Explorer and film work offline. Only the children’s game and outside refer
 
 On **Vision**, select the pencil sketch below the two buttons. The two-minute film opens over the page. Choose **Full screen** for a larger view. English captions are available in the video controls. Leave full screen and select **×** to return to Vision.
 
-The folder includes [FIREFLY](Extras/FIREFLY.mp4) in 1080p. Keep the **Extras** folder beside **index.html**. If the film has moved, **Choose film** lets you open the MP4 on your device. All pictures, plans, six models, tours, animations and export tools are in the HTML itself.
+The folder includes [FIREFLY](Extras/FIREFLY.mp4) in 1080p. If the film has moved, **Choose film** lets you open the MP4 on your device.
 
 ## A first visit
 

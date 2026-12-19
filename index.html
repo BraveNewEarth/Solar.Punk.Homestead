@@ -20,10 +20,10 @@
 @keyframes lanternPulse{0%,100%{opacity:0;transform:scale(.5)}50%{opacity:.55;transform:scale(1.32)}}
 @keyframes hoverFlight{50%{transform:translateY(-5px)}}
 </style>
-<link rel="preload" as="style" href="assets/style.css?v=14">
+<link rel="preload" as="style" href="assets/style.css?v=15">
 <link rel="preload" as="image" href="assets/vision/conceptGarden-small.webp" media="(max-width: 700px)">
 <link rel="preload" as="image" href="assets/vision/conceptGarden.webp" media="(min-width: 701px)">
-<link rel="preload" as="script" href="assets/explorer.js?v=14">
+<link rel="preload" as="script" href="assets/explorer.js?v=15">
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
@@ -67,8 +67,8 @@ function offerReload(message){
 }
 setTimeout(offerReload,12000);
 </script>
-<link rel="stylesheet" href="assets/style.css?v=14">
-<script defer src="assets/explorer.js?v=14" onerror="offerReload('The Explorer couldn’t load.')"></script>
+<link rel="stylesheet" href="assets/style.css?v=15">
+<script defer src="assets/explorer.js?v=15" onerror="offerReload('The Explorer couldn’t load.')"></script>
 <a class="skip" href="#main">Skip to the studio</a>
 <header id="mast"><button class="brand" data-route="vision" aria-label="Solar Punk Homestead Real Life, home"><svg class="brandHouse" viewBox="0 0 82 74" width="64" height="60" aria-hidden="true" fill="none" stroke-linejoin="round">
 <path d="M4 39 12 29 29 22H53L70 29 78 39 62 45H20Z" fill="#1b483a" stroke="#12392d" stroke-width="2"/>
@@ -187,7 +187,7 @@ setTimeout(offerReload,12000);
 <div id="script" aria-live="polite" aria-atomic="true"><h2 id="phaseTitle"></h2><p id="narrative"></p>
 <div class="readout"><h4 id="movesLabel">What moves</h4><p id="moves"></p></div>
 <div class="readout"><h4>What makes it work</h4><p id="basis"></p></div></div>
-<div id="transport"><input type="range" aria-label="Story position" id="timeline" min="0" max="6000" value="0"><div class="line"><button id="play" class="gold">▶ Play</button><button id="prevPhase" aria-label="Previous phase">←</button><button id="nextPhase" aria-label="Next phase">→</button><button id="stationJump" class="gold" hidden>Follow circuit</button><button id="return" hidden>Back to story</button></div></div>
+<div id="transport"><input type="range" aria-label="Story position" id="timeline" min="0" max="6000" value="0"><div class="line"><button id="play" class="gold">▶ Play story</button><button id="prevPhase" aria-label="Previous phase">←</button><button id="nextPhase" aria-label="Next phase">→</button><button id="stationJump" class="gold" hidden>Follow circuit</button><button id="return" hidden>Back to story</button></div></div>
 </aside></div>
 <div class="notes"><div class="line miniTools"><button data-lab="plan">FIREFLY plan</button><button data-lab="heat">Heat study</button><button data-lab="log">Field log</button><button id="sources" class="text">Evidence ↗</button></div></div>
 </section>

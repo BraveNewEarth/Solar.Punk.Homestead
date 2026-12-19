@@ -682,12 +682,13 @@ function start(){
     if(key==='firefly')key='homestead';if(key==='pilot')key='next';
     if(!pages.some(s=>s.dataset.page===key))key='vision';
     if(key!=='vision')$('firstLight').hidden=true;
+    const enteringSystems=key==='systems'&&state.route!=='systems';
     state.route=key;
     pages.forEach(s=>s.hidden=s.dataset.page!==key);
     nav.forEach(b=>{if(b.dataset.route===key)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     if(key==='gallery')galleryWait();
     if(key==='homestead')roam.show();else roam.stop();
-    if(key!=='systems')systems.pause();else if(auto)systems.resume();
+    if(key!=='systems')systems.resetMotion();else if(auto&&enteringSystems)systems.resume();
     if(key!=='lodges')lodges.stop();else if(auto)lodges.open(lodges.state.id,lodges.state.stop);
     const dest=nav.find(b=>b.dataset.route===key);
     document.title='SOLAR PUNK HOMESTEAD REAL*LIFE · '+dest.textContent;
@@ -863,7 +864,7 @@ function start(){
     }else route(key||'vision');
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden){systems.pause();lodges.stop();roam.stop()}});
-  motionQuery.addEventListener('change',()=>{systems.pause();lodges.stop();$('orbit').disabled=motionQuery.matches});
+  motionQuery.addEventListener('change',()=>{systems.resetMotion();lodges.stop();$('orbit').disabled=motionQuery.matches});
   window.addEventListener('hashchange',fromHash);
   audience(0);angle('arrival');place('lodge');gallery('paired');fromHash();
   function locate(id){
@@ -4762,6 +4763,10 @@ function livingSystems(){
   $('stories').innerHTML=Object.entries(stories).map(([id,label])=>`<button data-story="${id}">${label}</button>`).join('');
   $('key').innerHTML=Object.values(palette).map(([tone,,name])=>`<span><i style="--tone:${tone}"></i>${name}</span>`).join('');
   $('nodePicker').innerHTML='<option value="">Inspect a station</option>'+Object.entries(nodes).map(([id,n])=>`<option value="${id}">${n[4]}</option>`).join('');
+  const compactPicker=matchMedia('(max-width:389px)');
+  function sizePrompt(){$('nodePicker').options[0].text=compactPicker.matches?'Inspect':'Inspect a station'}
+  sizePrompt();
+  compactPicker.addEventListener('change',sizePrompt);
   const markers=Object.entries(palette).map(([k,[color]])=>`<marker id="end${k}" markerUnits="userSpaceOnUse" markerWidth="13" markerHeight="13" refX="9" refY="6" orient="auto"><path d="M0 0 12 6 0 12 3 6Z" fill="${color}"/></marker>`).join('');
   const tracks=routes.map(([from,to,kind,d],i)=>{
     const [color,beam,,dash,speed]=palette[kind];
@@ -4795,7 +4800,8 @@ function livingSystems(){
     else if(!pin)inspect(target);
   };
 
-  let story='homestead',season='cold',phase=0,t=0,pin='',hover='',active=false,frame=0,last=0,animation=true;
+  let story='homestead',season='cold',phase=0,t=0,pin='',hover='',active=false,frame=0,last=0;
+  let animation=!motionQuery.matches,resumeStory=false;
   const rail=$('timeline'),length=11500;
   const current=()=>{const s=PHASES[story].steps[phase];return {...s,...s[season]}};
   // Local [x, y, radius X, radius Y] on the illustrated tanks and beds.
@@ -4867,11 +4873,16 @@ function livingSystems(){
     });
   }
   function motion(){
-    const moving=visible()&&!document.hidden&&!motionQuery.matches&&animation;
+    const moving=visible()&&!document.hidden&&animation;
     root.classList.toggle('still',!moving);
-    if($('motion')){$('motion').hidden=motionQuery.matches;put('motion',moving?'Ⅱ':'▶');$('motion').setAttribute('aria-label',moving?'Pause flow animation':'Resume flow animation')}
-    $('play').textContent=active?'Ⅱ  Pause':t>=6000?'↻  Replay':'▶  Play';
-    $('play').setAttribute('aria-label',active?'Pause story and flow animation':'Play story');
+    const flows=moving?(active?'Pause story and flow animation':'Pause flow animation'):
+      (resumeStory?'Resume story and flow animation':'Play flow animation');
+    put('motion',moving?'Ⅱ':'▶');
+    $('motion').title=flows;
+    $('motion').setAttribute('aria-label',flows);
+    const action=active?'Pause':t>=6000?'Replay':resumeStory?'Resume':'Play';
+    put('play',(active?'Ⅱ':t>=6000?'↻':'▶')+'  '+action+' story');
+    $('play').setAttribute('aria-label',action+' story');
   }
   const siteLocations={solar:'solar',compute:'compute',thermal:'biochar',water:'water',fish:'fish',lodge:'lodge',garden:'garden',home:'home'};
   $('locate3d').onclick=()=>{
@@ -4909,7 +4920,24 @@ function livingSystems(){
     if(innerWidth>980&&copy.scrollHeight>copy.clientHeight+2)box.classList.add('dense');
   }
   function visible(){return !root.hidden}
-  function pause(freeze=true){cancelAnimationFrame(frame);active=false;if(freeze)animation=false;motion()}
+  function pause(freeze=true){
+    cancelAnimationFrame(frame);
+    // A pause from either control remembers whether the story was advancing.
+    // Inspecting a station or choosing a new story ends that association.
+    resumeStory=freeze&&t<6000&&(active||resumeStory);
+    active=false;
+    if(freeze)animation=false;
+    motion();
+  }
+  function resetMotion(){
+    root.removeAttribute('data-motion-ok');
+    animation=false;
+    pause(false);
+  }
+  function resume(){
+    animation=!motionQuery.matches||root.hasAttribute('data-motion-ok');
+    paint();
+  }
   function tick(now){
     if(!active)return;
     t=Math.min(6000,t+clamp(now-last,0,100)*1000/length);last=now;
@@ -4918,10 +4946,17 @@ function livingSystems(){
     if(t===6000){pause();return}
     frame=requestAnimationFrame(tick);
   }
-  function play(){if(active)return;if(t>=6000)jump(0);active=animation=true;last=performance.now();motion();frame=requestAnimationFrame(tick)}
+  function play(){
+    if(active||!visible()||document.hidden)return;
+    if(motionQuery.matches&&!root.hasAttribute('data-motion-ok'))return;
+    if(t>=6000)jump(0);
+    resumeStory=false;
+    active=animation=true;
+    last=performance.now();motion();frame=requestAnimationFrame(tick);
+  }
   function jump(i){pin=hover='';phase=Math.max(0,Math.min(5,i));t=phase*1000;paint();centerStation()}
   function choose(k,idx=0,auto=false){
-    pause(false);animation=true;story=k;
+    pause(false);story=k;
     $('phaseButtons').innerHTML=PHASES[k].steps.map((s,i)=>`<button title="${s.short}" aria-label="Phase ${i+1}, ${s.short}" data-phase="${i}">${i+1}</button>`).join('');
     jump(idx);if(auto&&!motionQuery.matches)play();
   }
@@ -4930,7 +4965,7 @@ function livingSystems(){
   }
   function setSeason(k){
     if(k===season)return;
-    season=k;hover='';pin='';pause(false);animation=true;
+    season=k;hover='';pin='';pause(false);
     if(['heat','biochar','homestead'].includes(story))jump(2);else jump(phase);
     $('node-cooler').querySelector('.sub').textContent=season==='cold'?'Standby':'Excess heat to air';
   }
@@ -4938,8 +4973,13 @@ function livingSystems(){
   root.querySelector('.seasons').onclick=e=>{const b=e.target.closest('button');if(b)setSeason(b.dataset.season)};
   $('phaseButtons').onclick=e=>{if(e.target.dataset.phase!==undefined)jump(+e.target.dataset.phase)};
   $('nextPhase').onclick=()=>jump(phase+1);$('prevPhase').onclick=()=>jump(phase-1);
-  $('play').onclick=()=>active?pause():play();
-  if($('motion'))$('motion').onclick=()=>{if(animation)pause();else{animation=true;motion()}};
+  function startFromTap(withStory){
+    if(motionQuery.matches)root.setAttribute('data-motion-ok','');
+    if(withStory)play();
+    else resume();
+  }
+  $('play').onclick=()=>active?pause():startFromTap(true);
+  $('motion').onclick=()=>root.classList.contains('still')?startFromTap(resumeStory):pause();
   $('stationJump').onclick=()=>{const n=nodes[pin];if(n)choose(n[9],n[10],false)};
   $('return').onclick=()=>{const last=pin;inspect('');if(last)$('node-'+last).focus({preventScroll:true})};
   rail.oninput=()=>{pause(false);pin=hover='';t=+rail.value;phase=Math.min(5,Math.floor(t/1000));paint();centerStation()};
@@ -4982,7 +5022,7 @@ function livingSystems(){
   };
   window.addEventListener('resize',fitCopy);
   choose('homestead');
-  return {choose,inspect,pause,play,jump,setSeason,paint,closePin:()=>{if(pin){inspect('');return true}return false},resume:()=>{animation=true;paint()},state:()=>({story,phase,season,t,pin,active})};
+  return {choose,inspect,pause,play,jump,setSeason,paint,resetMotion,resume,closePin:()=>{if(pin){inspect('');return true}return false},state:()=>({story,phase,season,t,pin,active})};
 }
 
 const LAB=JSON.parse($('studies').textContent);
@@ -5282,7 +5322,7 @@ openingReady();
     if(!Object.hasOwn(places,id))id='lodge';
     if(view!=='detail'&&!Object.hasOwn(views,view))view='cutaway';
     const app=RealLifePresentation,d=$('dialog'),map=app.state.route==='systems',saved=app.systems.state();
-    const moving=map&&!$('systems').classList.contains('still');
+    let moving=map&&!$('systems').classList.contains('still');
     if(map)app.systems.pause();
     app.lodges.stop();
     let playing=!motionQuery.matches&&(!map||moving),current=id,angle=view;
@@ -5338,7 +5378,12 @@ openingReady();
       $('livingPlay').setAttribute('aria-pressed',String(playing));
       put('livingPlay',playing?'Ⅱ  Pause water':'▶  Play water');
     }
-    function stop(){playing=false;motion()}
+    function stop(){
+      moving=false;
+      playing=false;
+      host.removeAttribute('data-motion-ok');
+      motion();
+    }
     function visibility(){if(document.hidden)stop()}
     let leaving=false;
     host.onclick=e=>{
@@ -5346,7 +5391,11 @@ openingReady();
       const data=btn.dataset;
       if(data.insideView)show(data.insideView);
       else if(data.inside||data.pinInside)select(data.inside||data.pinInside);
-      else if(btn.id==='livingPlay'){playing=!playing;motion()}
+      else if(btn.id==='livingPlay'){
+        playing=!playing;
+        if(playing&&motionQuery.matches)host.setAttribute('data-motion-ok','');
+        motion();
+      }
       else if(btn.id==='inside3d'){
         leaving=true;d.close();
         if(app.state.stop!==-1)app.visit(-1);
@@ -5360,7 +5409,7 @@ openingReady();
       motionQuery.removeEventListener('change',stop);
       document.removeEventListener('visibilitychange',visibility);
       host.remove();
-      if(!leaving&&map&&app.state.route==='systems'&&moving&&!motionQuery.matches&&!document.hidden){
+      if(!leaving&&map&&app.state.route==='systems'&&moving&&!document.hidden){
         if(saved.active)app.systems.play();else app.systems.resume();
       }
     },{once:true});
